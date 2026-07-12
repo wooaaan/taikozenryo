@@ -18,8 +18,8 @@
         .export-mode .song-grid {
             grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
         }
-        .export-mode #config-panel {
-            display: none !important; /* 画像出力時は設定パネルを強制非表示 */
+        .export-mode #config-panel, .export-mode #mode-tabs-container {
+            display: none !important; /* 画像出力時は設定とタブを強制非表示 */
         }
     </style>
 </head>
@@ -32,7 +32,7 @@
                 <h1 class="text-xl md:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-amber-600 tracking-wider">
                     太鼓の達人 各曲全良回数メモ
                 </h1>
-                <p class="text-xs text-slate-400 font-bold mt-1">難易度表の上位曲全良記録ツール</p>
+                <p class="text-xs text-slate-400 font-bold mt-1"> </p>
             </div>
             
             <div class="flex flex-wrap gap-2 w-full lg:w-auto justify-end items-center" data-html2canvas-ignore>
@@ -90,12 +90,15 @@
         </section>
 
         <!-- モード切り替えタブ -->
-        <div class="mb-4 flex p-1 bg-slate-200/70 rounded-xl max-w-md shadow-inner" id="mode-tabs-container">
+        <div class="mb-4 flex p-1 bg-slate-200/70 rounded-xl max-w-xl shadow-inner" id="mode-tabs-container" data-html2canvas-ignore>
             <button id="tab-chart" class="flex-1 py-2 text-center text-sm font-black rounded-lg transition-all cursor-pointer bg-white text-slate-900 shadow-sm">
                 🗺️ 難易度表モード
             </button>
             <button id="tab-date" class="flex-1 py-2 text-center text-sm font-bold rounded-lg transition-all cursor-pointer text-slate-600 hover:text-slate-900">
                 📅 日付順モード
+            </button>
+            <button id="tab-edit" class="flex-1 py-2 text-center text-sm font-bold rounded-lg transition-all cursor-pointer text-slate-600 hover:text-slate-900">
+                ✏️ 日付・過去データ編集
             </button>
         </div>
 
@@ -132,32 +135,27 @@
             "SS": "from-red-500 to-rose-600 text-white border-red-200", "地力S+": "from-orange-500 to-red-500 text-white border-orange-200", "個人差S+": "from-pink-500 to-fuchsia-500 text-white border-pink-200", "地力S": "from-amber-500 to-orange-400 text-white border-amber-200", "個人差S": "from-purple-500 to-indigo-500 text-white border-purple-200", "地力A+": "from-yellow-500 to-amber-400 text-yellow-950 border-yellow-200", "個人差A+": "from-rose-400 to-pink-400 text-white border-rose-200", "地力A": "from-emerald-500 to-teal-500 text-white border-emerald-200", "個人差A": "from-cyan-500 to-blue-400 text-white border-cyan-200", "地力B": "from-teal-500 to-emerald-600 text-white border-teal-200", "個人差B": "from-slate-400 to-zinc-500 text-white border-zinc-200", "地力C": "from-slate-200 to-slate-300 text-slate-800 border-slate-300", "個人差C": "from-zinc-200 to-zinc-300 text-zinc-800 border-zinc-300", "地力D": "from-gray-100 to-gray-200 text-gray-700 border-gray-300", "個人差D": "from-stone-100 to-stone-200 text-stone-700 border-stone-300", "地力E": "from-neutral-100 to-neutral-200 text-neutral-600 border-neutral-300", "個人差E": "from-amber-100 to-orange-50 text-amber-900 border-amber-200", "地力F": "from-zinc-300 to-zinc-400 text-zinc-900 border-zinc-400"
         };
 
-        // レーン逆引き用マップ
         const songToLaneMap = {};
         Object.keys(songsByLane).forEach(lane => {
             songsByLane[lane].forEach(song => { songToLaneMap[song] = lane; });
         });
 
-        // --- セーブデータ展開 ---
         let counts = JSON.parse(localStorage.getItem('taiko_zenryo_data')) || {};
         
-        // 【新機能】表示レーンのフィルタリング用設定 (デフォルト全て表示: true)
         let visibleLanes = JSON.parse(localStorage.getItem('taiko_visible_lanes')) || {};
         Object.keys(songsByLane).forEach(lane => {
             if (visibleLanes[lane] === undefined) visibleLanes[lane] = true;
         });
 
-        // 【新機能】放置アラート条件リスト (初期値: 1ヶ月, 半年, 1年。各要素に表示フラグ「visible」を保持)
         let alertConfigs = JSON.parse(localStorage.getItem('taiko_alert_configs')) || [
             { days: 30, label: "1か月", visible: true },
             { days: 180, label: "半年", visible: true },
             { days: 365, label: "1年", visible: true }
         ];
 
-        let currentMode = 'chart';
+        let currentMode = 'chart'; // 'chart', 'date', 'edit'
         const container = document.getElementById('chart-container');
 
-        // 経過日数の数値(天)を返す関数
         function getDaysAgo(dateString) {
             if (!dateString) return null;
             const today = new Date(); today.setHours(0,0,0,0);
@@ -173,18 +171,21 @@
             return `${diffDays}日前`;
         }
 
-        // 共通カード生成
+        // 共通カード生成（編集モード対応）
         function createSongCard(song, count, dateStr, showLaneBadge = false) {
             const card = document.createElement('div');
             const hasCount = count > 0;
+            const isEditMode = (currentMode === 'edit');
             
-            card.className = `song-card relative p-2.5 rounded-xl border text-[11px] font-bold cursor-pointer transition-all select-none flex flex-col justify-between min-h-[78px] group ${
+            card.className = `song-card relative p-2.5 rounded-xl border text-[11px] font-bold transition-all select-none flex flex-col justify-between min-h-[82px] group ${
                 hasCount 
                 ? 'bg-amber-500/[0.07] border-amber-400 text-amber-950 shadow-sm' 
                 : 'bg-white border-slate-200 text-slate-600 hover:border-slate-400 hover:bg-slate-50'
             }`;
+            if (!isEditMode) card.classList.add('cursor-pointer');
             card.dataset.song = song;
 
+            // 曲名部分
             const topEl = document.createElement('div');
             topEl.className = "break-words leading-tight pr-1 mb-2 pointer-events-none";
             
@@ -201,26 +202,71 @@
             topEl.appendChild(nameSpan);
             card.appendChild(topEl);
 
+            // 【新機能】編集モードかつカウント1以上のとき、曲名の下に日付入力欄をねじ込む
+            if (isEditMode && hasCount) {
+                const dateInput = document.createElement('input');
+                dateInput.type = 'date';
+                dateInput.className = "w-full mt-1 mb-2 bg-slate-50 border border-slate-300 rounded px-1.5 py-0.5 text-[10px] font-bold text-slate-700 focus:outline-none focus:border-orange-500";
+                dateInput.value = dateStr || '';
+                dateInput.addEventListener('change', (e) => {
+                    if (counts[song]) {
+                        counts[song].date = e.target.value;
+                        localStorage.setItem('taiko_zenryo_data', JSON.stringify(counts));
+                    }
+                });
+                card.appendChild(dateInput);
+            }
+
+            // フッターエリア
             const footerEl = document.createElement('div');
             footerEl.className = "flex justify-between items-center mt-auto w-full";
 
-            const minusBtn = document.createElement('button');
-            minusBtn.className = "w-5 h-5 flex items-center justify-center bg-slate-100 hover:bg-red-500 hover:text-white border border-slate-300 hover:border-red-500 rounded-md text-slate-600 text-xs font-black transition-colors shadow-sm opacity-0 group-hover:opacity-100 focus:opacity-100 cursor-pointer";
-            minusBtn.textContent = "-";
-            minusBtn.setAttribute('data-html2canvas-ignore', 'true');
-            minusBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                updateSongCount(song, -1);
-            });
-            footerEl.appendChild(minusBtn);
+            if (isEditMode) {
+                // 編集モード：常時「＋」「－」ボタンを配置
+                const btnGroup = document.createElement('div');
+                btnGroup.className = "flex gap-1";
+                btnGroup.setAttribute('data-html2canvas-ignore', 'true');
 
+                const minusBtn = document.createElement('button');
+                minusBtn.className = "w-5 h-5 flex items-center justify-center bg-slate-100 hover:bg-red-500 hover:text-white border border-slate-300 hover:border-red-500 rounded text-slate-600 text-xs font-black transition-colors cursor-pointer shadow-sm";
+                minusBtn.textContent = "－";
+                minusBtn.addEventListener('click', (e) => {
+                    e.stopPropagation(); updateSongCount(song, -1);
+                });
+
+                const plusBtn = document.createElement('button');
+                plusBtn.className = "w-5 h-5 flex items-center justify-center bg-slate-100 hover:bg-emerald-500 hover:text-white border border-slate-300 hover:border-emerald-500 rounded text-slate-600 text-xs font-black transition-colors cursor-pointer shadow-sm";
+                plusBtn.textContent = "＋";
+                plusBtn.addEventListener('click', (e) => {
+                    e.stopPropagation(); updateSongCount(song, 1);
+                });
+
+                btnGroup.appendChild(minusBtn);
+                btnGroup.appendChild(plusBtn);
+                footerEl.appendChild(btnGroup);
+            } else {
+                // 通常モード：ホバー時のみマイナスを表示
+                const minusBtn = document.createElement('button');
+                minusBtn.className = "w-5 h-5 flex items-center justify-center bg-slate-100 hover:bg-red-500 hover:text-white border border-slate-300 hover:border-red-500 rounded-md text-slate-600 text-xs font-black transition-colors shadow-sm opacity-0 group-hover:opacity-100 focus:opacity-100 cursor-pointer";
+                minusBtn.textContent = "-";
+                minusBtn.setAttribute('data-html2canvas-ignore', 'true');
+                minusBtn.addEventListener('click', (e) => {
+                    e.stopPropagation(); updateSongCount(song, -1);
+                });
+                footerEl.appendChild(minusBtn);
+            }
+
+            // バッジコンテナ
             const badgeContainer = document.createElement('div');
             badgeContainer.className = "flex items-center gap-1.5 ml-auto";
 
-            const dateBadge = document.createElement('span');
-            dateBadge.className = `date-badge text-[9px] font-bold text-slate-400 ${hasCount ? 'text-amber-700/70' : 'hidden'}`;
-            dateBadge.textContent = getDaysAgoString(dateStr);
-            badgeContainer.appendChild(dateBadge);
+            // 編集モード以外、かつカウントがある場合だけ「〇日前」を表示
+            if (!isEditMode) {
+                const dateBadge = document.createElement('span');
+                dateBadge.className = `date-badge text-[9px] font-bold text-slate-400 ${hasCount ? 'text-amber-700/70' : 'hidden'}`;
+                dateBadge.textContent = getDaysAgoString(dateStr);
+                badgeContainer.appendChild(dateBadge);
+            }
 
             const countBadge = document.createElement('div');
             countBadge.className = `count-badge px-2 py-0.5 rounded-lg text-xs font-black shadow-sm border tracking-wide ${
@@ -232,27 +278,28 @@
             footerEl.appendChild(badgeContainer);
             card.appendChild(footerEl);
 
-            card.addEventListener('click', () => {
-                updateSongCount(song, 1);
-            });
+            // 通常モード時のみ、カード全体タップでカウントアップ
+            if (!isEditMode) {
+                card.addEventListener('click', () => {
+                    updateSongCount(song, 1);
+                });
+            }
 
             return card;
         }
 
-        // 画面描画
         function renderMain() {
             container.innerHTML = '';
-            if (currentMode === 'chart') {
+            if (currentMode === 'chart' || currentMode === 'edit') {
                 renderChartMode();
-            } else {
+            } else if (currentMode === 'date') {
                 renderDateMode();
             }
         }
 
-        // 難易度表モード
+        // 難易度表・編集モード共通のベースレンダリング
         function renderChartMode() {
             Object.keys(songsByLane).forEach(lane => {
-                // 非表示に設定されているレーンは出力すらスキップ（対象外）
                 if (!visibleLanes[lane]) return;
 
                 const laneRow = document.createElement('div');
@@ -280,35 +327,30 @@
             });
         }
 
-        // 日付順モード + 放置譜面表示
         function renderDateMode() {
             const groupedByDate = {};
             let hasAnyRecord = false;
-            const activeAlertSongs = []; // 放置チェック用プール
+            const activeAlertSongs = [];
 
             Object.keys(counts).forEach(song => {
                 let data = counts[song];
                 if (typeof data === 'number') data = { count: data, date: null };
                 
-                // 対象外レーンの曲は除外
                 const myLane = songToLaneMap[song];
                 if (!visibleLanes[myLane]) return;
 
                 if (data.count > 0) {
                     hasAnyRecord = true;
-                    // 通常タイムライン用
                     const dKey = data.date || "日付データなし";
                     if (!groupedByDate[dKey]) groupedByDate[dKey] = [];
                     groupedByDate[dKey].push({ song, ...data });
 
-                    // 放置判定用
                     if (data.date) {
                         activeAlertSongs.push({ song, count: data.count, date: data.date });
                     }
                 }
             });
 
-            // 1. 通常の日付順タイムラインを描画
             if (hasAnyRecord) {
                 const sortedDates = Object.keys(groupedByDate).sort((a, b) => {
                     if (a === "日付データなし") return 1;
@@ -348,20 +390,16 @@
                 container.appendChild(emptyEl);
             }
 
-            // 2. 【新機能】放置譜面（アラート）セクションの描画
+            // 放置譜面セクション
             alertConfigs.forEach(config => {
-                // 非表示に設定されている放置条件セクションは丸ごとスキップ
                 if (!config.visible) return;
 
-                // 条件日数に合致する曲を抽出
                 const targetSongs = activeAlertSongs.filter(item => {
                     const elapsed = getDaysAgo(item.date);
                     return elapsed !== null && elapsed >= config.days;
                 });
 
-                // 該当曲がある場合のみセクションを表示
                 if (targetSongs.length > 0) {
-                    // 放置日数が長い順（または日付が古い順）にソート
                     targetSongs.sort((a, b) => a.date.localeCompare(b.date));
 
                     const alertRow = document.createElement('div');
@@ -386,7 +424,6 @@
             });
         }
 
-        // カウント更新
         function updateSongCount(song, diff) {
             if (!counts[song] || typeof counts[song] === 'number') {
                 counts[song] = { count: 0, date: null };
@@ -395,59 +432,48 @@
 
             if (counts[song].count <= 0) {
                 counts[song].count = 0; counts[song].date = null;
-            } else if (diff > 0) {
+            } else if (diff > 0 && !counts[song].date) {
+                // 新規追加時でかつ日付がまだ無いときだけ「今日」をデフォルトセット
                 const now = new Date();
                 counts[song].date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
             }
 
             localStorage.setItem('taiko_zenryo_data', JSON.stringify(counts));
-            renderMain(); // 放置条件など全連動させるため、一律再レンダリング
+            renderMain();
         }
 
-        // --- 設定パネル内のUI動的生成・制御 ---
+        // --- 設定パネル制御 ---
         const configPanel = document.getElementById('config-panel');
-        
-        // ⚙️ パネルの開閉トグル
         document.getElementById('btn-toggle-config').addEventListener('click', () => {
             configPanel.classList.toggle('hidden');
         });
 
-        // 1. 地力レーンのフィルターチェックボックス生成
         function renderLaneFilters() {
             const laneFiltersContainer = document.getElementById('lane-filters-container');
             laneFiltersContainer.innerHTML = '';
-            
             Object.keys(songsByLane).forEach(lane => {
                 const label = document.createElement('label');
-                label.className = "inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold cursor-pointer select-none transition-colors border border-slate-300";
-                
+                label.className = "inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold cursor-pointer border border-slate-300";
                 const checkbox = document.createElement('input');
                 checkbox.type = 'checkbox';
                 checkbox.className = "rounded text-orange-500 focus:ring-orange-500 w-3.5 h-3.5";
                 checkbox.checked = visibleLanes[lane];
-                
                 checkbox.addEventListener('change', () => {
                     visibleLanes[lane] = checkbox.checked;
                     localStorage.setItem('taiko_visible_lanes', JSON.stringify(visibleLanes));
                     renderMain();
                 });
-
-                label.appendChild(checkbox);
-                label.appendChild(document.createTextNode(lane));
+                label.appendChild(checkbox); label.appendChild(document.createTextNode(lane));
                 laneFiltersContainer.appendChild(label);
             });
         }
 
-        // 2. 放置譜面アラート条件の管理リスト生成
         function renderAlertFilters() {
             const container = document.getElementById('alert-list-container');
             container.innerHTML = '';
-
             alertConfigs.forEach((config, index) => {
                 const wrapper = document.createElement('div');
                 wrapper.className = "inline-flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5";
-
-                // 表示/非表示のチェックボックス
                 const checkbox = document.createElement('input');
                 checkbox.type = 'checkbox';
                 checkbox.className = "rounded text-rose-500 focus:ring-rose-500 w-3.5 h-3.5 cursor-pointer";
@@ -457,93 +483,65 @@
                     localStorage.setItem('taiko_alert_configs', JSON.stringify(alertConfigs));
                     renderMain();
                 });
-
                 const txt = document.createElement('span');
                 txt.className = "text-xs font-black text-slate-700";
                 txt.textContent = `※${config.label} (${config.days}日以上)`;
-
-                // 削除ボタン
                 const delBtn = document.createElement('button');
                 delBtn.className = "text-slate-400 hover:text-red-500 font-bold text-xs ml-1 cursor-pointer px-1";
                 delBtn.textContent = "✕";
-                delBtn.title = "この条件を削除";
                 delBtn.addEventListener('click', () => {
                     alertConfigs.splice(index, 1);
                     localStorage.setItem('taiko_alert_configs', JSON.stringify(alertConfigs));
-                    renderAlertFilters();
-                    renderMain();
+                    renderAlertFilters(); renderMain();
                 });
-
-                wrapper.appendChild(checkbox);
-                wrapper.appendChild(txt);
-                wrapper.appendChild(delBtn);
+                wrapper.appendChild(checkbox); wrapper.appendChild(txt); wrapper.appendChild(delBtn);
                 container.appendChild(wrapper);
             });
         }
 
-        // 放置条件の新規追加イベント
         document.getElementById('btn-add-alert').addEventListener('click', () => {
             const daysInput = document.getElementById('input-custom-days');
             const labelInput = document.getElementById('input-custom-label');
-            
             const days = parseInt(daysInput.value, 10);
             const label = labelInput.value.trim();
-
             if (!days || days <= 0 || !label) {
-                alert('日数とラベル（例: 3か月、100日など）を正しく入力してください。');
-                return;
+                alert('日数とラベルを正しく入力してください。'); return;
             }
-
             alertConfigs.push({ days, label, visible: true });
-            // 日数順でソート（期間が短い条件を上に並べたい場合はここでお好みで調整）
             alertConfigs.sort((a, b) => a.days - b.days);
-
             localStorage.setItem('taiko_alert_configs', JSON.stringify(alertConfigs));
-            
-            // 入力欄をクリア
-            daysInput.value = '';
-            labelInput.value = '';
-            
-            renderAlertFilters();
-            renderMain();
+            daysInput.value = ''; labelInput.value = '';
+            renderAlertFilters(); renderMain();
         });
 
-
-        // --- モード切り替えタブ制御 ---
+        // --- タブ切り替え処理 ---
         const tabChart = document.getElementById('tab-chart');
         const tabDate = document.getElementById('tab-date');
+        const tabEdit = document.getElementById('tab-edit');
 
-        tabChart.addEventListener('click', () => {
-            currentMode = 'chart';
-            tabChart.className = "flex-1 py-2 text-center text-sm font-black rounded-lg transition-all cursor-pointer bg-white text-slate-900 shadow-sm";
-            tabDate.className = "flex-1 py-2 text-center text-sm font-bold rounded-lg transition-all cursor-pointer text-slate-600 hover:text-slate-900";
+        function switchMode(mode, activeTab, inactiveTabs) {
+            currentMode = mode;
+            activeTab.className = "flex-1 py-2 text-center text-sm font-black rounded-lg transition-all cursor-pointer bg-white text-slate-900 shadow-sm";
+            inactiveTabs.forEach(t => {
+                t.className = "flex-1 py-2 text-center text-sm font-bold rounded-lg transition-all cursor-pointer text-slate-600 hover:text-slate-900";
+            });
             renderMain();
-        });
+        }
 
-        tabDate.addEventListener('click', () => {
-            currentMode = 'date';
-            tabDate.className = "flex-1 py-2 text-center text-sm font-black rounded-lg transition-all cursor-pointer bg-white text-slate-900 shadow-sm";
-            tabChart.className = "flex-1 py-2 text-center text-sm font-bold rounded-lg transition-all cursor-pointer text-slate-600 hover:text-slate-900";
-            renderMain();
-        });
+        tabChart.addEventListener('click', () => switchMode('chart', tabChart, [tabDate, tabEdit]));
+        tabDate.addEventListener('click', () => switchMode('date', tabDate, [tabChart, tabEdit]));
+        tabEdit.addEventListener('click', () => switchMode('edit', tabEdit, [tabChart, tabDate]));
 
-        // TXT書き出し
+        // TXTファイルの管理
         document.getElementById('btn-txt-export').addEventListener('click', () => {
             const blob = new Blob([JSON.stringify({ counts }, null, 2)], { type: 'text/plain;charset=utf-8' });
             const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = `taiko_zenryo_backup.txt`;
-            link.click();
+            link.href = URL.createObjectURL(blob); link.download = `taiko_zenryo_backup.txt`; link.click();
         });
 
-        // TXT読み込み
-        document.getElementById('btn-txt-import').addEventListener('click', () => {
-            document.getElementById('file-input').click();
-        });
-
+        document.getElementById('btn-txt-import').addEventListener('click', () => document.getElementById('file-input').click());
         document.getElementById('file-input').addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
+            const file = e.target.files[0]; if (!file) return;
             const reader = new FileReader();
             reader.onload = function(evt) {
                 try {
@@ -551,20 +549,16 @@
                     if (imported && imported.counts) {
                         counts = imported.counts;
                         localStorage.setItem('taiko_zenryo_data', JSON.stringify(counts));
-                        renderMain();
-                        alert('データを読み込みました！');
+                        renderMain(); alert('データを読み込みました！');
                     }
-                } catch (err) { alert('ファイルのインポートに失敗しました。'); }
+                } catch (err) { alert('インポートに失敗しました。'); }
             };
-            reader.readAsText(file);
-            e.target.value = '';
+            reader.readAsText(file); e.target.value = '';
         });
 
-        // リセット
         document.getElementById('btn-reset').addEventListener('click', () => {
-            if (confirm('すべての全良記録をリセットしますか？設定は残ります。')) {
-                counts = {}; localStorage.removeItem('taiko_zenryo_data');
-                renderMain();
+            if (confirm('すべての全良記録をリセットしますか？')) {
+                counts = {}; localStorage.removeItem('taiko_zenryo_data'); renderMain();
             }
         });
 
@@ -576,30 +570,20 @@
 
             setTimeout(() => {
                 html2canvas(captureArea, {
-                    backgroundColor: '#f8fafc',
-                    scale: 2,
-                    useCORS: true,
-                    logging: false
+                    backgroundColor: '#f8fafc', scale: 2, useCORS: true, logging: false
                 }).then(canvas => {
                     captureArea.classList.remove('export-mode');
                     document.body.style.overflowX = '';
-
                     const link = document.createElement('a');
-                    link.download = `太鼓全良_${currentMode === 'chart' ? '難易度表' : '日付順'}.png`;
-                    link.href = canvas.toDataURL('image/png');
-                    link.click();
+                    link.download = `太鼓全良_${currentMode === 'date' ? '日付順' : '難易度表'}.png`;
+                    link.href = canvas.toDataURL('image/png'); link.click();
                 }).catch(err => {
-                    alert('画像出力エラー');
-                    captureArea.classList.remove('export-mode');
-                    document.body.style.overflowX = '';
+                    alert('画像出力エラー'); captureArea.classList.remove('export-mode'); document.body.style.overflowX = '';
                 });
             }, 150);
         });
 
-        // 起動処理
-        renderLaneFilters();
-        renderAlertFilters();
-        renderMain();
+        renderLaneFilters(); renderAlertFilters(); renderMain();
     </script>
 </body>
 </html>
