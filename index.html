@@ -19,7 +19,7 @@
             grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
         }
         .export-mode #config-panel, .export-mode #mode-tabs-container {
-            display: none !important; /* 画像出力時は設定とタブを強制非表示 */
+            display: none !important;
         }
     </style>
 </head>
@@ -32,24 +32,28 @@
                 <h1 class="text-xl md:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-amber-600 tracking-wider">
                     太鼓の達人 各曲全良回数メモ
                 </h1>
-                <p class="text-xs text-slate-400 font-bold mt-1"> </p>
+                <p class="text-xs text-slate-400 font-bold mt-1">難易度表の上位曲全良記録ツール</p>
             </div>
             
             <div class="flex flex-wrap gap-2 w-full lg:w-auto justify-end items-center" data-html2canvas-ignore>
+                <!-- ↩️ 1つ戻るボタン -->
+                <button id="btn-undo" disabled class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl border border-slate-300 transition-all cursor-pointer flex items-center gap-1 opacity-50 cursor-not-allowed">
+                    ↩️ 1つ戻る
+                </button>
                 <button id="btn-toggle-config" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl border border-slate-300 transition-all cursor-pointer flex items-center gap-1">
-                    ⚙️ フィルター・詳細設定
+                    ⚙️ 設定
                 </button>
                 <div class="h-6 w-px bg-slate-300 mx-1 hidden sm:block"></div>
                 <button id="btn-txt-export" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl border border-slate-300 transition-all cursor-pointer flex items-center gap-1">
-                    📥 データ書出 (.txt)
+                    📥 書出 (.txt)
                 </button>
                 <button id="btn-txt-import" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl border border-slate-300 transition-all cursor-pointer flex items-center gap-1">
-                    📤 データ読込 (.txt)
+                    📤 読込 (.txt)
                 </button>
                 <input type="file" id="file-input" accept=".txt" class="hidden">
                 <div class="h-6 w-px bg-slate-300 mx-1 hidden sm:block"></div>
                 <button id="btn-export" class="px-5 py-2.5 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black text-sm rounded-xl shadow-md transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
-                    📸 PNG画像として保存
+                    📸 PNG保存
                 </button>
                 <button id="btn-reset" class="px-4 py-2.5 bg-white hover:bg-red-50 text-slate-400 hover:text-red-500 border border-slate-200 hover:border-red-200 font-bold text-sm rounded-xl transition-all cursor-pointer">
                     リセット
@@ -57,19 +61,13 @@
             </div>
         </header>
 
-        <!-- ⚙️ 詳細設定設定パネル (開閉式) -->
+        <!-- ⚙️ 詳細設定設定パネル -->
         <section id="config-panel" class="hidden mb-4 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-5" data-html2canvas-ignore>
-            <!-- 1. レーン表示切り替え -->
             <div>
                 <h4 class="text-xs font-black text-slate-400 uppercase tracking-wider mb-2">▼ 表示する難易度レーン（チェックを外すと対象外になります）</h4>
-                <div id="lane-filters-container" class="flex flex-wrap gap-2">
-                    <!-- JSで動的生成 -->
-                </div>
+                <div id="lane-filters-container" class="flex flex-wrap gap-2"></div>
             </div>
-            
             <hr class="border-slate-100">
-
-            <!-- 2. 放置アラート条件カスタマイズ -->
             <div>
                 <h4 class="text-xs font-black text-slate-400 uppercase tracking-wider mb-2">▼ 日付順モードに表示する放置譜面条件（自由に作成・削除可能）</h4>
                 <div class="flex flex-wrap items-center gap-3 mb-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
@@ -83,9 +81,7 @@
                         ＋ 条件を追加
                     </button>
                 </div>
-                <div id="alert-list-container" class="flex flex-wrap gap-3">
-                    <!-- JSで動的生成 -->
-                </div>
+                <div id="alert-list-container" class="flex flex-wrap gap-3"></div>
             </div>
         </section>
 
@@ -109,7 +105,6 @@
     </div>
 
     <script>
-        // 曲リストデータ
         const songsByLane = {
             "SS": ["Infinite Rebellion", "彁（裏）", "CRUXNAUT", "The Future of the 太鼓ドラム（裏）", "神竜 ～Shinryu～（裏）", "憎悪と醜悪の花束（裏）", "ダーク・エクス・マキナ♡", "第六天魔王（表）", "第六天魔王（裏）", "ダンガンノーツ（裏）", "Destination 2F29", "ドンカマ2000", "23時54分、陽の旅路へのプレリュード（裏）", "Vixtory（裏）", "vs.VIGVANGS（裏）", "poxei♦DOON", "幽玄ノ乱", "Rough: CHA0Z"],
             "地力S+": ["!!!カオスタイム!!!", "†††カオスタイム the DARK†††", "Calamity Fortune（裏）", "業 -善なる神とこの世の悪について-（裏）", "最果の魔法使い（裏）", "siren's eye", "疾風怒濤（裏）", "Central Dogma Pt.1（裏）", "魑魅魍魎", "とける（裏）", "トロいか2000", "ラ・モレーナ・クモナイ（裏）", "RAGING FIRE（裏）"],
@@ -153,8 +148,41 @@
             { days: 365, label: "1年", visible: true }
         ];
 
-        let currentMode = 'chart'; // 'chart', 'date', 'edit'
+        let currentMode = 'chart';
         const container = document.getElementById('chart-container');
+
+        // --- ↩️ 1つ戻る (Undo) 管理システム ---
+        let historyStack = [];
+        const MAX_HISTORY = 30;
+
+        function saveHistory() {
+            if (historyStack.length >= MAX_HISTORY) {
+                historyStack.shift();
+            }
+            // 現在のオブジェクト状態を文字列にシリアライズしてスタックへ退避
+            historyStack.push(JSON.stringify(counts));
+            updateUndoButtonUI();
+        }
+
+        function undoAction() {
+            if (historyStack.length === 0) return;
+            const previousState = historyStack.pop();
+            counts = JSON.parse(previousState);
+            localStorage.setItem('taiko_zenryo_data', JSON.stringify(counts));
+            updateUndoButtonUI();
+            renderMain();
+        }
+
+        function updateUndoButtonUI() {
+            const btn = document.getElementById('btn-undo');
+            if (historyStack.length === 0) {
+                btn.disabled = true;
+                btn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
 
         function getDaysAgo(dateString) {
             if (!dateString) return null;
@@ -171,7 +199,7 @@
             return `${diffDays}日前`;
         }
 
-        // 共通カード生成（編集モード対応）
+        // カード生成
         function createSongCard(song, count, dateStr, showLaneBadge = false) {
             const card = document.createElement('div');
             const hasCount = count > 0;
@@ -185,7 +213,6 @@
             if (!isEditMode) card.classList.add('cursor-pointer');
             card.dataset.song = song;
 
-            // 曲名部分
             const topEl = document.createElement('div');
             topEl.className = "break-words leading-tight pr-1 mb-2 pointer-events-none";
             
@@ -202,7 +229,6 @@
             topEl.appendChild(nameSpan);
             card.appendChild(topEl);
 
-            // 【新機能】編集モードかつカウント1以上のとき、曲名の下に日付入力欄をねじ込む
             if (isEditMode && hasCount) {
                 const dateInput = document.createElement('input');
                 dateInput.type = 'date';
@@ -210,6 +236,7 @@
                 dateInput.value = dateStr || '';
                 dateInput.addEventListener('change', (e) => {
                     if (counts[song]) {
+                        saveHistory(); // 日付の手動変更も履歴に残す
                         counts[song].date = e.target.value;
                         localStorage.setItem('taiko_zenryo_data', JSON.stringify(counts));
                     }
@@ -217,12 +244,10 @@
                 card.appendChild(dateInput);
             }
 
-            // フッターエリア
             const footerEl = document.createElement('div');
             footerEl.className = "flex justify-between items-center mt-auto w-full";
 
             if (isEditMode) {
-                // 編集モード：常時「＋」「－」ボタンを配置
                 const btnGroup = document.createElement('div');
                 btnGroup.className = "flex gap-1";
                 btnGroup.setAttribute('data-html2canvas-ignore', 'true');
@@ -245,7 +270,6 @@
                 btnGroup.appendChild(plusBtn);
                 footerEl.appendChild(btnGroup);
             } else {
-                // 通常モード：ホバー時のみマイナスを表示
                 const minusBtn = document.createElement('button');
                 minusBtn.className = "w-5 h-5 flex items-center justify-center bg-slate-100 hover:bg-red-500 hover:text-white border border-slate-300 hover:border-red-500 rounded-md text-slate-600 text-xs font-black transition-colors shadow-sm opacity-0 group-hover:opacity-100 focus:opacity-100 cursor-pointer";
                 minusBtn.textContent = "-";
@@ -256,11 +280,9 @@
                 footerEl.appendChild(minusBtn);
             }
 
-            // バッジコンテナ
             const badgeContainer = document.createElement('div');
             badgeContainer.className = "flex items-center gap-1.5 ml-auto";
 
-            // 編集モード以外、かつカウントがある場合だけ「〇日前」を表示
             if (!isEditMode) {
                 const dateBadge = document.createElement('span');
                 dateBadge.className = `date-badge text-[9px] font-bold text-slate-400 ${hasCount ? 'text-amber-700/70' : 'hidden'}`;
@@ -278,7 +300,6 @@
             footerEl.appendChild(badgeContainer);
             card.appendChild(footerEl);
 
-            // 通常モード時のみ、カード全体タップでカウントアップ
             if (!isEditMode) {
                 card.addEventListener('click', () => {
                     updateSongCount(song, 1);
@@ -297,7 +318,6 @@
             }
         }
 
-        // 難易度表・編集モード共通のベースレンダリング
         function renderChartMode() {
             Object.keys(songsByLane).forEach(lane => {
                 if (!visibleLanes[lane]) return;
@@ -390,7 +410,6 @@
                 container.appendChild(emptyEl);
             }
 
-            // 放置譜面セクション
             alertConfigs.forEach(config => {
                 if (!config.visible) return;
 
@@ -425,15 +444,17 @@
         }
 
         function updateSongCount(song, diff) {
+            saveHistory(); // カウント変更前に現在の状態をバックアップ
+
             if (!counts[song] || typeof counts[song] === 'number') {
                 counts[song] = { count: 0, date: null };
             }
             counts[song].count += diff;
 
             if (counts[song].count <= 0) {
-                counts[song].count = 0; counts[song].date = null;
-            } else if (diff > 0 && !counts[song].date) {
-                // 新規追加時でかつ日付がまだ無いときだけ「今日」をデフォルトセット
+                counts[song].count = 0; 
+                counts[song].date = null;
+            } else if (diff > 0) {
                 const now = new Date();
                 counts[song].date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
             }
@@ -442,7 +463,9 @@
             renderMain();
         }
 
-        // --- 設定パネル制御 ---
+        // --- 各種操作イベント ---
+        document.getElementById('btn-undo').addEventListener('click', undoAction);
+
         const configPanel = document.getElementById('config-panel');
         document.getElementById('btn-toggle-config').addEventListener('click', () => {
             configPanel.classList.toggle('hidden');
@@ -514,7 +537,6 @@
             renderAlertFilters(); renderMain();
         });
 
-        // --- タブ切り替え処理 ---
         const tabChart = document.getElementById('tab-chart');
         const tabDate = document.getElementById('tab-date');
         const tabEdit = document.getElementById('tab-edit');
@@ -532,7 +554,6 @@
         tabDate.addEventListener('click', () => switchMode('date', tabDate, [tabChart, tabEdit]));
         tabEdit.addEventListener('click', () => switchMode('edit', tabEdit, [tabChart, tabDate]));
 
-        // TXTファイルの管理
         document.getElementById('btn-txt-export').addEventListener('click', () => {
             const blob = new Blob([JSON.stringify({ counts }, null, 2)], { type: 'text/plain;charset=utf-8' });
             const link = document.createElement('a');
@@ -547,6 +568,7 @@
                 try {
                     const imported = JSON.parse(evt.target.result);
                     if (imported && imported.counts) {
+                        saveHistory(); // インポート前も念のため履歴に保存
                         counts = imported.counts;
                         localStorage.setItem('taiko_zenryo_data', JSON.stringify(counts));
                         renderMain(); alert('データを読み込みました！');
@@ -558,11 +580,11 @@
 
         document.getElementById('btn-reset').addEventListener('click', () => {
             if (confirm('すべての全良記録をリセットしますか？')) {
+                saveHistory();
                 counts = {}; localStorage.removeItem('taiko_zenryo_data'); renderMain();
             }
         });
 
-        // PNG保存
         document.getElementById('btn-export').addEventListener('click', () => {
             const captureArea = document.getElementById('capture-area');
             captureArea.classList.add('export-mode');
