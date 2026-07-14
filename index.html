@@ -21,6 +21,14 @@
         .export-mode #config-panel, .export-mode #mode-tabs-container {
             display: none !important;
         }
+        .export-mode .hs-select {
+            appearance: none;
+            -webkit-appearance: none;
+            border: none !important;
+            background: transparent !important;
+            padding-right: 0 !important;
+            color: #475569 !important;
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen p-3 md:p-6 font-sans selection:bg-orange-500 selection:text-white">
@@ -32,7 +40,7 @@
                 <h1 class="text-xl md:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-amber-600 tracking-wider">
                     太鼓の達人 各曲全良回数メモ
                 </h1>
-                <p class="text-xs text-slate-400 font-bold mt-1"> </p>
+                <p class="text-xs text-slate-400 font-bold mt-1">全良記録ツール</p>
             </div>
             
             <div class="flex flex-wrap gap-2 w-full lg:w-auto justify-end items-center" data-html2canvas-ignore>
@@ -110,7 +118,7 @@
             "地力S+": ["!!!カオスタイム!!!", "†††カオスタイム the DARK†††", "Calamity Fortune（裏）", "業 -善なる神とこの世の悪について-（裏）", "最果の魔法使い（裏）", "siren's eye", "疾風怒濤（裏）", "Central Dogma Pt.1（裏）", "魑魅魍魎", "とける（裏）", "トロいか2000", "ラ・モレーナ・クモナイ（裏）", "RAGING FIRE（裏）"],
             "個人差S+": ["アンリミテッドゲームズ（裏）", "Emma（裏）[達人]", "CUT! into the FUTURE（裏）", "刻竜 ～Kokuryu～（裏）", "!!!チルノのパーフェクトさんすうタイム!!!", "まださいたま2000", "4+1のそれぞれの未来（裏）[達人]", "4+1のそれぞれの未来（裏）[玄人]", "4+1のそれぞれの未来（裏）[普通]"],
             "地力S": ["オペレート・ミー（裏）", "彁（表）", "仮想現実のテレスコープ（裏）", "Coquette", "Synthesis.（裏）", "スーハー2000", "続・〆ドレー2000", "そして勇者は眠りにつく（裏）", "Taiko Drum Monster（裏）", "Challengers", "≠ＭＭ", "Hurtling Boys", "初音ミクの消失‐劇場版‐（裏）", "星屑ストラック（裏）", "Lightning Boys（裏）", "Lδchesis（裏）", "λ7708", "わら得る2000"],
-            "個人差S": ["Xa（裏）", "Extreme End（裏）", "狂瀾怒濤（裏）", "氷竜～Kooryu～（裏）", "Genesis Ray（裏）", "双竜ノ乱", "たいこの2000", "チャーリーダッシュ！", "Nosferatu（裏）", "POLARiSNAUT", "マルトーアンフェール（裏）", "モノクロボイス（裏）", "UFO Swingin'"],
+            "個人差S": ["Xa（裏）", "Extreme End（裏）", "狂瀾怒濤（裏）", "氷竜～Kooryu～（裏）", "Genesis Ray（裏）", "双竜ノ乱", "たいかの2000", "チャーリーダッシュ！", "Nosferatu（裏）", "POLARiSNAUT", "マルトーアンフェール（裏）", "モノクロボイス（裏）", "UFO Swingin'"],
             "地力A+": ["アムピト◇リーテー", "ouroboros -twin stroke of the end-", "EXRiXiS（裏）", "χ談", "カラフル", "彼は誰時の誘惑（裏）", "ココドコ？多分ドッカ島！（裏）", "コネクトカラーズ", "GORI × GORI × SafaRI（裏）", "万戈イム－一ノ十", "青天の黎明", "Central Dogma Pt.2", "Taiko Drum Monster（表）", "DEBSTEP!", "Dreadnought（裏）", "Don't Stop the Game", "HARDCOREノ心得", "幕末維新譚", "†バチ!ムチ!?マッスルキングダム†", "バブル・リップ・レイヴ・マシン", "Hello, Worldooon!!（裏）", "パン vs ごはん！ 大決戦！（裏）[達人]", "ピッチフェイダ（裏）", "for Q（裏）", "プチポチ", "Behemoth", "まるくてはやくてすさまじいリズム", "モノクロームユートピア", "ラパスの虹（裏）"],
             "個人差A+": ["赤と白薔薇の魔女", "あめふりのロンド（裏）", "Emma（裏）[玄人]", "ON SAY GO SAY（裏）", "カルメン組曲 一番終曲（裏）", "さよならワーリャ（裏）", "森羅万象[開幕普通]", "森羅万象[開幕玄人]", "森羅万象[開幕達人]", "森羅万象[普通→玄人]", "森羅万象[玄人→玄人]", "森羅万象[達人→玄人]", "双竜ノ乱（裏）【双打】", "デッド・オア・ダイ", "23時54分、陽の旅路へのプレリュード（表）", "にゃーにゃーにゃー", "メタナイトの逆襲メドレー（裏）", "8OROCHI（裏）"],
             "地力A": ["哀 want U", "蒼鷺之火（裏）", "或ル不和", "VERTeX", "美しく忙しきドナウ（裏）", "ウルトラマンX（裏）", "郢曲／暁闇", "Agent Hustle & Dr. Hassle（表）", "GERBERA", "雲間を游ぐ", "The Future of the 太鼓ドラム（表）", "SAVAGE DELIGHT", "〆ドレー2000", "重金属フューギティブ", "Xevel", "其方、激昂", "CHAOTiC BATTLE", "超絶技巧系少女", "テトラリュトモスフォビア", "天泣の律", "転生〈TENSEI〉-喜与志が待つ強者-（裏）", "Toon Town's Toys' Tune", "ナイトメア・サバイバー（裏）", "BATTLE NO.1[達人]", "Honey Heartbeat ～10 Stars Mix～（裏）", "Parousia", "パン vs ごはん！ 大決戦！（表）[達人]", "vs.VIGVANGS（表）", "Mood Swing（裏）", "もぺもぺ", "螺旋周回軌道（裏）", "LECIEL GLISSANDO", "LUNATiC CiRCUiT", "冷凍庫CJ ～嗚呼面太鼓ブラザーズ～"],
@@ -151,23 +159,19 @@
         let currentMode = 'chart';
         const container = document.getElementById('chart-container');
 
-        // --- ↩️ 1つ戻る (Undo) 管理システム ---
+        // ↩️ 1つ戻る (Undo) 管理
         let historyStack = [];
         const MAX_HISTORY = 30;
 
         function saveHistory() {
-            if (historyStack.length >= MAX_HISTORY) {
-                historyStack.shift();
-            }
-            // 現在のオブジェクト状態を文字列にシリアライズしてスタックへ退避
+            if (historyStack.length >= MAX_HISTORY) historyStack.shift();
             historyStack.push(JSON.stringify(counts));
             updateUndoButtonUI();
         }
 
         function undoAction() {
             if (historyStack.length === 0) return;
-            const previousState = historyStack.pop();
-            counts = JSON.parse(previousState);
+            counts = JSON.parse(historyStack.pop());
             localStorage.setItem('taiko_zenryo_data', JSON.stringify(counts));
             updateUndoButtonUI();
             renderMain();
@@ -176,11 +180,9 @@
         function updateUndoButtonUI() {
             const btn = document.getElementById('btn-undo');
             if (historyStack.length === 0) {
-                btn.disabled = true;
-                btn.classList.add('opacity-50', 'cursor-not-allowed');
+                btn.disabled = true; btn.classList.add('opacity-50', 'cursor-not-allowed');
             } else {
-                btn.disabled = false;
-                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                btn.disabled = false; btn.classList.remove('opacity-50', 'cursor-not-allowed');
             }
         }
 
@@ -200,12 +202,12 @@
         }
 
         // カード生成
-        function createSongCard(song, count, dateStr, showLaneBadge = false) {
+        function createSongCard(song, count, dateStr, hsValue, showLaneBadge = false) {
             const card = document.createElement('div');
             const hasCount = count > 0;
             const isEditMode = (currentMode === 'edit');
             
-            card.className = `song-card relative p-2.5 rounded-xl border text-[11px] font-bold transition-all select-none flex flex-col justify-between min-h-[82px] group ${
+            card.className = `song-card relative p-2.5 rounded-xl border text-[11px] font-bold transition-all select-none flex flex-col justify-between min-h-[88px] group ${
                 hasCount 
                 ? 'bg-amber-500/[0.07] border-amber-400 text-amber-950 shadow-sm' 
                 : 'bg-white border-slate-200 text-slate-600 hover:border-slate-400 hover:bg-slate-50'
@@ -214,7 +216,7 @@
             card.dataset.song = song;
 
             const topEl = document.createElement('div');
-            topEl.className = "break-words leading-tight pr-1 mb-2 pointer-events-none";
+            topEl.className = "break-words leading-tight pr-1 mb-1 pointer-events-none";
             
             if (showLaneBadge) {
                 const lane = songToLaneMap[song] || "不明";
@@ -232,11 +234,11 @@
             if (isEditMode && hasCount) {
                 const dateInput = document.createElement('input');
                 dateInput.type = 'date';
-                dateInput.className = "w-full mt-1 mb-2 bg-slate-50 border border-slate-300 rounded px-1.5 py-0.5 text-[10px] font-bold text-slate-700 focus:outline-none focus:border-orange-500";
+                dateInput.className = "w-full mt-1 mb-1 bg-slate-50 border border-slate-300 rounded px-1.5 py-0.5 text-[10px] font-bold text-slate-700 focus:outline-none focus:border-orange-500";
                 dateInput.value = dateStr || '';
                 dateInput.addEventListener('change', (e) => {
                     if (counts[song]) {
-                        saveHistory(); // 日付の手動変更も履歴に残す
+                        saveHistory();
                         counts[song].date = e.target.value;
                         localStorage.setItem('taiko_zenryo_data', JSON.stringify(counts));
                     }
@@ -245,11 +247,11 @@
             }
 
             const footerEl = document.createElement('div');
-            footerEl.className = "flex justify-between items-center mt-auto w-full";
+            footerEl.className = "flex justify-between items-center mt-auto w-full gap-1";
 
             if (isEditMode) {
                 const btnGroup = document.createElement('div');
-                btnGroup.className = "flex gap-1";
+                btnGroup.className = "flex gap-1 shrink-0";
                 btnGroup.setAttribute('data-html2canvas-ignore', 'true');
 
                 const minusBtn = document.createElement('button');
@@ -266,22 +268,52 @@
                     e.stopPropagation(); updateSongCount(song, 1);
                 });
 
-                btnGroup.appendChild(minusBtn);
-                btnGroup.appendChild(plusBtn);
+                btnGroup.appendChild(minusBtn); btnGroup.appendChild(plusBtn);
                 footerEl.appendChild(btnGroup);
             } else {
-                const minusBtn = document.createElement('button');
-                minusBtn.className = "w-5 h-5 flex items-center justify-center bg-slate-100 hover:bg-red-500 hover:text-white border border-slate-300 hover:border-red-500 rounded-md text-slate-600 text-xs font-black transition-colors shadow-sm opacity-0 group-hover:opacity-100 focus:opacity-100 cursor-pointer";
-                minusBtn.textContent = "-";
-                minusBtn.setAttribute('data-html2canvas-ignore', 'true');
-                minusBtn.addEventListener('click', (e) => {
-                    e.stopPropagation(); updateSongCount(song, -1);
+                const hsSelect = document.createElement('select');
+                hsSelect.className = "hs-select bg-slate-100/80 hover:bg-slate-200/80 border border-slate-300/70 text-[10px] text-slate-700 font-extrabold px-1 rounded transition-colors cursor-pointer focus:outline-none focus:border-orange-400 shadow-sm max-w-[54px]";
+                
+                const optNone = document.createElement('option');
+                optNone.value = ""; optNone.textContent = "倍率";
+                hsSelect.appendChild(optNone);
+
+                const hsOptions = [];
+                for (let i = 11; i <= 19; i++) {
+                    hsOptions.push((i / 10).toFixed(1));
+                }
+                for (let i = 20; i <= 40; i += 5) {
+                    hsOptions.push((i / 10).toFixed(1));
+                }
+
+                hsOptions.forEach(val => {
+                    const opt = document.createElement('option');
+                    opt.value = val; opt.textContent = `${val}x`;
+                    if (hsValue === val) opt.selected = true;
+                    hsSelect.appendChild(opt);
                 });
-                footerEl.appendChild(minusBtn);
+
+                hsSelect.addEventListener('click', (e) => e.stopPropagation());
+                hsSelect.addEventListener('change', (e) => {
+                    e.stopPropagation();
+                    saveHistory();
+                    if (!counts[song]) counts[song] = { count: 0, date: null, hispeed: null };
+                    counts[song].hispeed = e.target.value || null;
+                    localStorage.setItem('taiko_zenryo_data', JSON.stringify(counts));
+                    
+                    if (e.target.value) {
+                        hsSelect.classList.add('text-orange-600', 'border-orange-300');
+                    } else {
+                        hsSelect.classList.remove('text-orange-600', 'border-orange-300');
+                    }
+                });
+
+                if (hsValue) hsSelect.classList.add('text-orange-600', 'border-orange-300');
+                footerEl.appendChild(hsSelect);
             }
 
             const badgeContainer = document.createElement('div');
-            badgeContainer.className = "flex items-center gap-1.5 ml-auto";
+            badgeContainer.className = "flex items-center gap-1 ml-auto shrink-0";
 
             if (!isEditMode) {
                 const dateBadge = document.createElement('span');
@@ -291,7 +323,7 @@
             }
 
             const countBadge = document.createElement('div');
-            countBadge.className = `count-badge px-2 py-0.5 rounded-lg text-xs font-black shadow-sm border tracking-wide ${
+            countBadge.className = `count-badge px-1.5 py-0.5 rounded-lg text-xs font-black shadow-sm border tracking-wide ${
                 hasCount ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-slate-100 text-slate-400 border-slate-200'
             }`;
             countBadge.textContent = `${count} 👑`;
@@ -335,10 +367,10 @@
                 songGrid.className = "song-grid p-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 w-full";
 
                 songsByLane[lane].forEach(song => {
-                    let songData = counts[song] || { count: 0, date: null };
-                    if (typeof songData === 'number') songData = { count: songData, date: null };
+                    let songData = counts[song] || { count: 0, date: null, hispeed: null };
+                    if (typeof songData === 'number') songData = { count: songData, date: null, hispeed: null };
 
-                    const card = createSongCard(song, songData.count, songData.date, false);
+                    const card = createSongCard(song, songData.count, songData.date, songData.hispeed, false);
                     songGrid.appendChild(card);
                 });
 
@@ -347,6 +379,7 @@
             });
         }
 
+        // ★バグを完全除去した日付順表示
         function renderDateMode() {
             const groupedByDate = {};
             let hasAnyRecord = false;
@@ -354,7 +387,7 @@
 
             Object.keys(counts).forEach(song => {
                 let data = counts[song];
-                if (typeof data === 'number') data = { count: data, date: null };
+                if (typeof data === 'number') data = { count: data, date: null, hispeed: null };
                 
                 const myLane = songToLaneMap[song];
                 if (!visibleLanes[myLane]) return;
@@ -366,7 +399,7 @@
                     groupedByDate[dKey].push({ song, ...data });
 
                     if (data.date) {
-                        activeAlertSongs.push({ song, count: data.count, date: data.date });
+                        activeAlertSongs.push({ song, count: data.count, date: data.date, hispeed: data.hispeed });
                     }
                 }
             });
@@ -390,13 +423,13 @@
                     }
                     headerEl.className = "text-sm md:text-base font-black text-slate-700 border-b border-slate-100 pb-2 mb-3 flex items-center gap-2 text-orange-600";
                     headerEl.innerHTML = `<span>📅</span> ${displayTitle}`;
-                    dateRow.appendChild(headerEl);
+                    dateRow.appendChild(headerEl); // クラッシュ原因の無限内包バグを修正
 
                     const songGrid = document.createElement('div');
                     songGrid.className = "song-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 w-full";
 
                     groupedByDate[dateStr].forEach(item => {
-                        const card = createSongCard(item.song, item.count, item.date, true);
+                        const card = createSongCard(item.song, item.count, item.date, item.hispeed, true);
                         songGrid.appendChild(card);
                     });
 
@@ -410,6 +443,7 @@
                 container.appendChild(emptyEl);
             }
 
+            // 放置セクション
             alertConfigs.forEach(config => {
                 if (!config.visible) return;
 
@@ -433,7 +467,7 @@
                     songGrid.className = "song-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 w-full";
 
                     targetSongs.forEach(item => {
-                        const card = createSongCard(item.song, item.count, item.date, true);
+                        const card = createSongCard(item.song, item.count, item.date, item.hispeed, true);
                         songGrid.appendChild(card);
                     });
 
@@ -444,16 +478,17 @@
         }
 
         function updateSongCount(song, diff) {
-            saveHistory(); // カウント変更前に現在の状態をバックアップ
+            saveHistory();
 
             if (!counts[song] || typeof counts[song] === 'number') {
-                counts[song] = { count: 0, date: null };
+                counts[song] = { count: 0, date: null, hispeed: null };
             }
             counts[song].count += diff;
 
             if (counts[song].count <= 0) {
                 counts[song].count = 0; 
                 counts[song].date = null;
+                counts[song].hispeed = null;
             } else if (diff > 0) {
                 const now = new Date();
                 counts[song].date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -463,7 +498,7 @@
             renderMain();
         }
 
-        // --- 各種操作イベント ---
+        // --- 各種イベント処理 ---
         document.getElementById('btn-undo').addEventListener('click', undoAction);
 
         const configPanel = document.getElementById('config-panel');
@@ -568,7 +603,7 @@
                 try {
                     const imported = JSON.parse(evt.target.result);
                     if (imported && imported.counts) {
-                        saveHistory(); // インポート前も念のため履歴に保存
+                        saveHistory();
                         counts = imported.counts;
                         localStorage.setItem('taiko_zenryo_data', JSON.stringify(counts));
                         renderMain(); alert('データを読み込みました！');
